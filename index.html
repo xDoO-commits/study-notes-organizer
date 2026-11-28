@@ -21,67 +21,39 @@
 
   <div class="layout">
     <main class="content">
-      <section id="math" class="subject subject-math">
-        <h2>Вища математика</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Границі послідовностей</h3>
-            <p>Означення границі, теорема про єдиність границі, приклади обчислення.</p>
-          </article>
-          <article class="card">
-            <h3>Похідна функції</h3>
-            <p>Геометричний зміст похідної, таблиця основних похідних, правила диференціювання.</p>
-          </article>
-        </div>
-      </section>
+      <p id="notes-count" class="summary">Усього конспектів: 0</p>
 
-      <section id="web" class="subject subject-web">
-        <h2>Веб-застосування</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Семантична розмітка HTML5</h3>
-            <p>Теги header, nav, main, section, article, aside, footer та правила їх вкладеності.</p>
-          </article>
-          <article class="card">
-            <h3>Основи CSS</h3>
-            <p>Селектори, каскад і специфічність, блочна модель.</p>
-          </article>
-        </div>
-      </section>
+      <div id="notes-list">
+        <section id="math" class="subject subject-math">
+          <h2>Вища математика</h2>
+          <div class="cards" data-subject="math">
+            <article class="card card--static">
+              <h3>Границі послідовностей</h3>
+              <p>Означення границі, теорема про єдиність границі, приклади обчислення.</p>
+            </article>
+          </div>
+        </section>
 
-      <section id="databases" class="subject subject-databases">
-        <h2>Бази даних</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Реляційна модель</h3>
-            <p>Таблиці, первинні та зовнішні ключі, нормалізація до третьої нормальної форми.</p>
-          </article>
-          <article class="card">
-            <h3>Основи SQL</h3>
-            <p>Оператори SELECT, INSERT, UPDATE, DELETE; з'єднання таблиць за допомогою JOIN.</p>
-          </article>
-        </div>
-      </section>
+        <section id="web" class="subject subject-web">
+          <h2>Веб-застосування</h2>
+          <div class="cards" data-subject="web"></div>
+        </section>
 
-      <section id="physics" class="subject subject-physics">
-        <h2>Фізика</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Закони Ньютона</h3>
-            <p>Інерціальні системи відліку, сила й маса, закон дії та протидії.</p>
-          </article>
-        </div>
-      </section>
+        <section id="databases" class="subject subject-databases">
+          <h2>Бази даних</h2>
+          <div class="cards" data-subject="databases"></div>
+        </section>
 
-      <section id="english" class="subject subject-english">
-        <h2>Англійська мова</h2>
-        <div class="cards">
-          <article class="card">
-            <h3>Present Perfect</h3>
-            <p>Утворення, вживання, різниця з Past Simple, маркери часу.</p>
-          </article>
-        </div>
-      </section>
+        <section id="physics" class="subject subject-physics">
+          <h2>Фізика</h2>
+          <div class="cards" data-subject="physics"></div>
+        </section>
+
+        <section id="english" class="subject subject-english">
+          <h2>Англійська мова</h2>
+          <div class="cards" data-subject="english"></div>
+        </section>
+      </div>
     </main>
 
     <aside class="note-view">

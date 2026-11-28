@@ -143,6 +143,31 @@ h1, h2, h3 {
   color: var(--c-muted);
 }
 
+.card.exam-soon::before {
+  content: "Скоро іспит";
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background-color: var(--c-ink);
+  border-radius: 999px;
+}
+
+.cards:empty::before {
+  content: "Поки немає конспектів";
+  font-size: var(--fs-small);
+  font-style: italic;
+  color: var(--c-muted);
+}
+
+.summary {
+  margin: 0 0 16px;
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
 .note-view {
   padding: 2rem;
   background-color: var(--c-paper);

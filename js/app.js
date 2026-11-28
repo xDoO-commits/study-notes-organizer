@@ -60,3 +60,52 @@ for (const note of notes) {
     console.log(`«${note.topic}»: ${note.pages} с. за ${daysLeft} дн. — ${pagesPerDay(note.pages, daysLeft)} с./день`);
   }
 }
+
+// прибираємо статичну картку яка лишилась з практикуму 2
+document.querySelectorAll('.card--static').forEach(card => card.remove());
+
+const listContainer = document.querySelector('#notes-list');
+const notesCount = document.querySelector('#notes-count');
+
+// створює картку одного конспекту
+function createNoteCard(note) {
+  const card = document.createElement('article');
+  card.classList.add('card');
+  card.dataset.id = note.id;
+  card.dataset.subject = note.subject;
+  if (note.examSoon) {
+    card.classList.add('exam-soon');
+  }
+
+  const title = document.createElement('h3');
+  title.textContent = note.topic;
+
+  const details = document.createElement('p');
+  details.textContent = `${subjectNames[note.subject]} · ${note.pages} с.`;
+
+  card.append(title, details);
+  return card;
+}
+
+// оновлює підсумок над списком
+function updateSummary(list) {
+  notesCount.textContent = `Усього конспектів: ${list.length}`;
+}
+
+// рендер списку: чистимо всі предмети і заново додаємо картки з масиву
+function renderNotes(list) {
+  listContainer.querySelectorAll('.cards').forEach(container => {
+    container.innerHTML = '';
+  });
+
+  list.forEach(note => {
+    const container = listContainer.querySelector(`.cards[data-subject="${note.subject}"]`);
+    if (container) {
+      container.append(createNoteCard(note));
+    }
+  });
+
+  updateSummary(list);
+}
+
+renderNotes(notes);
