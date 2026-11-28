@@ -1,3 +1,31 @@
+:root {
+  --c-bg: #f1f5f9;
+  --c-paper: #ffffff;
+  --c-ink: #1e293b;
+  --c-muted: #475569;
+  --c-line: #cbd5e1;
+
+  --c-math: #1d4ed8;
+  --c-web: #b45309;
+  --c-databases: #047857;
+  --c-physics: #6d28d9;
+  --c-english: #be123c;
+
+  --fs-small: 0.875rem;
+  --fs-base: 1rem;
+  --fs-h3: 1.125rem;
+  --fs-h2: 1.5rem;
+  --fs-h1: 2rem;
+
+  --accent: var(--c-ink);
+}
+
+.subject-math      { --accent: var(--c-math); }
+.subject-web       { --accent: var(--c-web); }
+.subject-databases { --accent: var(--c-databases); }
+.subject-physics   { --accent: var(--c-physics); }
+.subject-english   { --accent: var(--c-english); }
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -9,42 +37,55 @@ img {
 
 body {
   margin: 0;
-  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-  font-size: 1rem;
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  font-size: var(--fs-base);
   line-height: 1.5;
-  color: #1e293b;
-  background-color: #eef2f6;
+  color: var(--c-ink);
+  background-color: var(--c-bg);
+}
+
+h1, h2, h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  line-height: 1.25;
 }
 
 .site-header {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background-color: #334155;
-  color: #ffffff;
-  padding: 1.5rem 1rem;
-  border-bottom: 4px solid #64748b;
+  background-color: var(--c-paper);
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid var(--c-line);
 }
 
 .site-header h1 {
   margin: 0;
-  font-size: 2rem;
+  font-size: var(--fs-h1);
+  color: var(--c-ink);
 }
 
 .site-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px;
 }
 
 .site-nav a {
-  color: #e2e8f0;
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--accent);
   text-decoration: none;
+  border: 1px solid var(--c-line);
+  border-bottom: 3px solid var(--accent);
+  border-radius: 4px;
 }
 
-.site-nav a:hover {
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  background-color: var(--accent);
   color: #ffffff;
-  text-decoration: underline;
 }
 
 .layout {
@@ -57,9 +98,11 @@ body {
 }
 
 .subject {
-  background-color: #e2e8f0;
+  background-color: var(--c-paper);
   padding: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
+  border: 1px solid var(--c-line);
+  border-top: 4px solid var(--accent);
   border-radius: 6px;
 }
 
@@ -69,63 +112,67 @@ body {
 
 .subject h2 {
   margin: 0 0 12px;
-  font-size: 1.4rem;
-  color: #334155;
+  font-size: var(--fs-h2);
+  color: var(--accent);
 }
 
 .cards {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
 .card {
-  background-color: #ffffff;
-  padding: 10px;
-  border: 1px solid #94a3b8;
+  background-color: var(--c-paper);
+  padding: 10px 12px;
+  border: 1px solid var(--c-line);
+  border-left: 4px solid var(--accent);
   border-radius: 4px;
 }
 
 .card h3 {
   margin: 0 0 4px;
-  font-size: 1.05rem;
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--c-ink);
 }
 
 .card p {
   margin: 0;
-  font-size: 0.9rem;
-  color: #475569;
+  font-size: var(--fs-small);
+  color: var(--c-muted);
 }
 
 .note-view {
   padding: 2rem;
-  background-color: #ffffff;
-  border: 1px solid #94a3b8;
-  border-left: 4px solid #334155;
+  background-color: var(--c-paper);
+  border: 1px solid var(--c-line);
+  border-radius: 6px;
   line-height: 1.6;
 }
 
 .note-view h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.4rem;
+  font-size: var(--fs-h2);
 }
 
 .note-view h3 {
   margin: 0 0 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--fs-h3);
 }
 
 .note-view p {
   margin: 0;
+  max-width: 65ch;
 }
 
 .site-footer {
   padding: 1rem;
   text-align: center;
-  font-size: 0.875rem;
-  color: #475569;
-  background-color: #e2e8f0;
-  border-top: 1px solid #cbd5e1;
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+  background-color: var(--c-paper);
+  border-top: 1px solid var(--c-line);
 }
 
 .site-footer p {
@@ -154,12 +201,11 @@ body {
   }
 
   .site-header {
-    padding: 1.5rem 2rem;
+    padding: 1.25rem 2rem;
   }
 
   .cards {
     grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
   }
 
   .note-view {
