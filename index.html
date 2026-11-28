@@ -21,7 +21,45 @@
 
   <div class="layout">
     <main class="content">
-      <p id="notes-count" class="summary">Усього конспектів: 0</p>
+      <section id="add-note" class="add-note">
+        <h2>Додати конспект</h2>
+        <form id="note-form" class="note-form">
+          <div class="field">
+            <label for="subject-select">Предмет</label>
+            <select id="subject-select" name="subject" required>
+              <option value="">— оберіть предмет —</option>
+              <option value="math">Вища математика</option>
+              <option value="web">Веб-застосування</option>
+              <option value="databases">Бази даних</option>
+              <option value="physics">Фізика</option>
+              <option value="english">Англійська мова</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="topic-input">Тема</label>
+            <input type="text" id="topic-input" name="topic" required pattern=".{3,}"
+                   placeholder="Наприклад, Інтеграли">
+          </div>
+
+          <div class="field">
+            <label for="pages-input">Кількість сторінок</label>
+            <input type="number" id="pages-input" name="pages" required min="1" step="1">
+          </div>
+
+          <div class="field field--checkbox">
+            <input type="checkbox" id="exam-input" name="examSoon">
+            <label for="exam-input">Скоро іспит</label>
+          </div>
+
+          <button type="submit" class="btn">Додати конспект</button>
+        </form>
+      </section>
+
+      <div class="summary">
+        <p id="notes-count">Усього конспектів: 0</p>
+        <p id="exam-count">Скоро іспит: 0</p>
+      </div>
 
       <div id="notes-list">
         <section id="math" class="subject subject-math">
