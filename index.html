@@ -16,51 +16,59 @@
     </nav>
   </header>
 
-  <main class="content">
-    <section id="math" class="subject">
-      <h2>Вища математика</h2>
-      <article class="card">
-        <h3>Границі послідовностей</h3>
-        <p>Означення границі, теорема про єдиність границі, приклади обчислення.</p>
-      </article>
-      <article class="card">
-        <h3>Похідна функції</h3>
-        <p>Геометричний зміст похідної, таблиця основних похідних, правила диференціювання.</p>
-      </article>
-    </section>
+  <div class="layout">
+    <main class="content">
+      <section id="math" class="subject">
+        <h2>Вища математика</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Границі послідовностей</h3>
+            <p>Означення границі, теорема про єдиність границі, приклади обчислення.</p>
+          </article>
+          <article class="card">
+            <h3>Похідна функції</h3>
+            <p>Геометричний зміст похідної, таблиця основних похідних, правила диференціювання.</p>
+          </article>
+        </div>
+      </section>
 
-    <section id="web" class="subject">
-      <h2>Веб-застосування</h2>
-      <article class="card">
+      <section id="web" class="subject">
+        <h2>Веб-застосування</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Семантична розмітка HTML5</h3>
+            <p>Теги header, nav, main, section, article, aside, footer та правила їх вкладеності.</p>
+          </article>
+          <article class="card">
+            <h3>Основи CSS</h3>
+            <p>Селектори, каскад і специфічність, блочна модель.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="databases" class="subject">
+        <h2>Бази даних</h2>
+        <div class="cards">
+          <article class="card">
+            <h3>Реляційна модель</h3>
+            <p>Таблиці, первинні та зовнішні ключі, нормалізація до третьої нормальної форми.</p>
+          </article>
+          <article class="card">
+            <h3>Основи SQL</h3>
+            <p>Оператори SELECT, INSERT, UPDATE, DELETE; з'єднання таблиць за допомогою JOIN.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <aside class="note-view">
+      <h2>Обраний конспект</h2>
+      <article>
         <h3>Семантична розмітка HTML5</h3>
-        <p>Теги header, nav, main, section, article, aside, footer та правила їх вкладеності.</p>
+        <p>Тут відображатиметься повний текст конспекту, який користувач обере зі списку.</p>
       </article>
-      <article class="card">
-        <h3>Основи CSS</h3>
-        <p>Селектори, каскад і специфічність, блочна модель.</p>
-      </article>
-    </section>
-
-    <section id="databases" class="subject">
-      <h2>Бази даних</h2>
-      <article class="card">
-        <h3>Реляційна модель</h3>
-        <p>Таблиці, первинні та зовнішні ключі, нормалізація до третьої нормальної форми.</p>
-      </article>
-      <article class="card">
-        <h3>Основи SQL</h3>
-        <p>Оператори SELECT, INSERT, UPDATE, DELETE; з'єднання таблиць за допомогою JOIN.</p>
-      </article>
-    </section>
-  </main>
-
-  <aside class="note-view">
-    <h2>Обраний конспект</h2>
-    <article>
-      <h3>Семантична розмітка HTML5</h3>
-      <p>Тут відображатиметься повний текст конспекту, який користувач обере зі списку.</p>
-    </article>
-  </aside>
+    </aside>
+  </div>
 
   <footer class="site-footer">
     <p>Навчальний проєкт, варіант №16. Автор: Крикля Артем. &copy; 2026</p>
