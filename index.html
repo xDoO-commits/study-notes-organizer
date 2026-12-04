@@ -16,6 +16,7 @@
       <a href="#databases" class="subject-databases">Бази даних</a>
       <a href="#physics" class="subject-physics">Фізика</a>
       <a href="#english" class="subject-english">Англійська мова</a>
+      <a href="#api" class="subject-api">З сервера</a>
     </nav>
   </header>
 
@@ -90,6 +91,15 @@
         <section id="english" class="subject subject-english">
           <h2>Англійська мова</h2>
           <div class="cards" data-subject="english"></div>
+        </section>
+
+        <section id="api" class="subject subject-api">
+          <div class="api-head">
+            <h2>Конспекти з сервера</h2>
+            <button type="button" id="reload-btn" class="btn btn--small">Оновити</button>
+          </div>
+          <p id="api-status" class="api-status" role="status" aria-live="polite"></p>
+          <div class="cards" data-subject="api"></div>
         </section>
       </div>
     </main>

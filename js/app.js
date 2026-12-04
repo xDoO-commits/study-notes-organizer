@@ -1,11 +1,14 @@
 console.log('app.js підключено');
 
+const API_URL = 'https://jsonplaceholder.typicode.com/posts?userId=2';
+
 const subjectNames = {
   math: 'Вища математика',
   web: 'Веб-застосування',
   databases: 'Бази даних',
   physics: 'Фізика',
   english: 'Англійська мова',
+  api: 'З сервера',
 };
 
 const notes = [
@@ -82,7 +85,9 @@ function createNoteCard(note) {
   title.textContent = note.topic;
 
   const details = document.createElement('p');
-  details.textContent = `${subjectNames[note.subject]} · ${note.pages} с.`;
+  details.textContent = note.pages
+    ? `${subjectNames[note.subject]} · ${note.pages} с.`
+    : subjectNames[note.subject];
 
   const examLabel = document.createElement('label');
   examLabel.classList.add('exam-toggle');
@@ -92,7 +97,14 @@ function createNoteCard(note) {
   examCheckbox.checked = note.examSoon;
   examLabel.append(examCheckbox, 'Скоро іспит');
 
-  card.append(title, details, examLabel);
+  card.append(title, details);
+  if (note.text) {
+    const text = document.createElement('p');
+    text.classList.add('card-text');
+    text.textContent = note.text;
+    card.append(text);
+  }
+  card.append(examLabel);
   return card;
 }
 
@@ -186,3 +198,68 @@ listContainer.addEventListener('change', event => {
   card.classList.toggle('exam-soon', note.examSoon);
   updateSummary(notes);
 });
+
+const reloadBtn = document.querySelector('#reload-btn');
+const apiStatus = document.querySelector('#api-status');
+
+function showStatus(message, isError) {
+  apiStatus.textContent = message;
+  apiStatus.classList.toggle('is-error', isError);
+}
+
+function showLoading(isLoading) {
+  reloadBtn.disabled = isLoading;
+  reloadBtn.textContent = isLoading ? 'Завантаження…' : 'Оновити';
+  if (isLoading) {
+    showStatus('Завантаження конспектів…', false);
+  }
+}
+
+function postToNote(post) {
+  return {
+    id: 1000 + post.id,
+    subject: 'api',
+    topic: post.title,
+    text: post.body,
+    examSoon: false,
+  };
+}
+
+// завантаження конспектів з JSONPlaceholder: https://jsonplaceholder.typicode.com/posts?userId=2
+async function loadData() {
+  showLoading(true);
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) {
+      const error = new Error(`Сервер відповів кодом ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+
+    const data = await response.json();
+    console.log('Отримано з API:', data);
+
+    const apiNotes = data.map(postToNote);
+    const localNotes = notes.filter(note => note.subject !== 'api');
+    notes.splice(0, notes.length, ...localNotes, ...apiNotes);
+    renderNotes(notes);
+
+    if (apiNotes.length === 0) {
+      showStatus('Сервер не повернув жодного конспекту', false);
+    } else {
+      showStatus(`Завантажено конспектів: ${apiNotes.length}`, false);
+    }
+  } catch (error) {
+    if (error.status) {
+      showStatus(`Не вдалося завантажити конспекти (код ${error.status}). Спробуйте пізніше.`, true);
+    } else {
+      showStatus('Конспекти тимчасово недоступні. Перевірте з\'єднання і натисніть «Оновити».', true);
+    }
+    console.error('Помилка завантаження конспектів:', error);
+  } finally {
+    showLoading(false);
+  }
+}
+
+reloadBtn.addEventListener('click', loadData);
+loadData();
