@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Органайзер конспектів</title>
 <link rel="stylesheet" href="css/style.css">
+<!-- vue 3 з cdn, без npm і збірки -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -57,50 +59,50 @@
         </form>
       </section>
 
-      <div class="summary">
-        <p id="notes-count">Усього конспектів: 0</p>
-        <p id="exam-count">Скоро іспит: 0</p>
-      </div>
+      <!-- сюди монтується vue, лічильники і список тепер рендерить він -->
+      <div id="app" v-cloak>
+        <div class="summary">
+          <p id="notes-count">Усього конспектів: {{ notes.length }}</p>
+          <p id="exam-count">Скоро іспит: {{ examTotal }}</p>
+          <p id="learned-count">Вивчено: {{ learnedTotal }}</p>
+        </div>
 
-      <div id="notes-list">
-        <section id="math" class="subject subject-math">
-          <h2>Вища математика</h2>
-          <div class="cards" data-subject="math">
-            <article class="card card--static">
-              <h3>Границі послідовностей</h3>
-              <p>Означення границі, теорема про єдиність границі, приклади обчислення.</p>
-            </article>
-          </div>
-        </section>
+        <div id="notes-list">
+          <section v-for="(name, key) in localSubjects" :key="key"
+                   :id="key" :class="['subject', 'subject-' + key]">
+            <h2>{{ name }}</h2>
+            <div class="cards" :data-subject="key">
+              <note-summary v-for="note in notesOf(key)" :key="note.id"
+                            :id="note.id" :subject="subjectNames[note.subject]"
+                            :topic="note.topic" :pages="note.pages"
+                            :exam-soon="note.examSoon" :learned="note.learned"
+                            @toggle-learned="toggleLearned"
+                            @toggle-exam="toggleExam"></note-summary>
+              <p v-if="notesOf(key).length === 0" class="cards-empty">Поки немає конспектів</p>
+            </div>
+          </section>
 
-        <section id="web" class="subject subject-web">
-          <h2>Веб-застосування</h2>
-          <div class="cards" data-subject="web"></div>
-        </section>
-
-        <section id="databases" class="subject subject-databases">
-          <h2>Бази даних</h2>
-          <div class="cards" data-subject="databases"></div>
-        </section>
-
-        <section id="physics" class="subject subject-physics">
-          <h2>Фізика</h2>
-          <div class="cards" data-subject="physics"></div>
-        </section>
-
-        <section id="english" class="subject subject-english">
-          <h2>Англійська мова</h2>
-          <div class="cards" data-subject="english"></div>
-        </section>
-
-        <section id="api" class="subject subject-api">
-          <div class="api-head">
-            <h2>Конспекти з сервера</h2>
-            <button type="button" id="reload-btn" class="btn btn--small">Оновити</button>
-          </div>
-          <p id="api-status" class="api-status" role="status" aria-live="polite"></p>
-          <div class="cards" data-subject="api"></div>
-        </section>
+          <section id="api" class="subject subject-api">
+            <div class="api-head">
+              <h2>Конспекти з сервера</h2>
+              <button type="button" id="reload-btn" class="btn btn--small"
+                      :disabled="loading" @click="loadData">
+                {{ loading ? 'Завантаження…' : 'Оновити' }}
+              </button>
+            </div>
+            <p id="api-status" class="api-status" :class="{ 'is-error': statusIsError }"
+               role="status" aria-live="polite">{{ status }}</p>
+            <div class="cards" data-subject="api">
+              <note-summary v-for="note in notesOf('api')" :key="note.id"
+                            :id="note.id" :subject="subjectNames.api"
+                            :topic="note.topic" :text="note.text"
+                            :exam-soon="note.examSoon" :learned="note.learned"
+                            @toggle-learned="toggleLearned"
+                            @toggle-exam="toggleExam"></note-summary>
+              <p v-if="!loading && notesOf('api').length === 0" class="cards-empty">Поки немає конспектів</p>
+            </div>
+          </section>
+        </div>
       </div>
     </main>
 

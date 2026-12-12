@@ -156,21 +156,68 @@ h1, h2, h3 {
   border-radius: 999px;
 }
 
-.cards:empty::before {
-  content: "Поки немає конспектів";
+/* щоб не було видно {{ }} поки vue не завантажився */
+[v-cloak] {
+  display: none;
+}
+
+.cards .cards-empty {
+  margin: 0;
   font-size: var(--fs-small);
   font-style: italic;
   color: var(--c-muted);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 8px;
 }
 
 .exam-toggle {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
   font-size: var(--fs-small);
   color: var(--c-ink);
   cursor: pointer;
+}
+
+.learned-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background-color: var(--c-paper);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.learned-btn:hover,
+.learned-btn:focus-visible {
+  background-color: #f8fafc;
+}
+
+.learned-btn[aria-pressed="true"] {
+  color: #ffffff;
+  background-color: #047857;
+  border-color: #047857;
+}
+
+.card.is-learned {
+  background-color: #f8fafc;
+}
+
+.card.is-learned h3 {
+  color: var(--c-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
 }
 
 .summary {

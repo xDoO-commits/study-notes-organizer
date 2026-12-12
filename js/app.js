@@ -64,80 +64,140 @@ for (const note of notes) {
   }
 }
 
-// прибираємо статичну картку яка лишилась з практикуму 2
-document.querySelectorAll('.card--static').forEach(card => card.remove());
+// практикум 10: список конспектів переписали на vue 3 (підключений через cdn)
+// беремо vue а не react, бо шаблон можна писати прямо в index.html
+// і не треба babel для jsx
+//
+// createNoteCard, updateSummary і renderNotes з практикумів 7-8 прибрали,
+// тепер картки малює компонент NoteSummary через v-for,
+// а лічильники рахуються через computed.
+// делегування change для чекбокса "скоро іспит" теж прибрали,
+// замість нього подія toggle-exam з компонента
 
-const listContainer = document.querySelector('#notes-list');
-const notesCount = document.querySelector('#notes-count');
-const examCount = document.querySelector('#exam-count');
+// картка конспекту, всі дані приходять через props
+const NoteSummary = {
+  props: {
+    id: { type: Number, required: true },
+    subject: { type: String, required: true },
+    topic: { type: String, required: true },
+    pages: Number,
+    text: String,
+    examSoon: Boolean,
+    learned: Boolean,
+  },
+  emits: ['toggle-learned', 'toggle-exam'],
+  template: `
+    <article class="card" :class="{ 'exam-soon': examSoon, 'is-learned': learned }">
+      <h3>{{ topic }}</h3>
+      <p>{{ pages ? subject + ' · ' + pages + ' с.' : subject }}</p>
+      <p v-if="text" class="card-text">{{ text }}</p>
+      <div class="card-actions">
+        <label class="exam-toggle">
+          <input type="checkbox" class="exam-checkbox" :checked="examSoon"
+                 @change="$emit('toggle-exam', id)">
+          Скоро іспит
+        </label>
+        <button type="button" class="learned-btn" :aria-pressed="learned"
+                @click="$emit('toggle-learned', id)">
+          {{ learned ? '✓ Вивчено' : 'Позначити вивченим' }}
+        </button>
+      </div>
+    </article>`,
+};
 
-// створює картку одного конспекту
-function createNoteCard(note) {
-  const card = document.createElement('article');
-  card.classList.add('card');
-  card.dataset.id = note.id;
-  card.dataset.subject = note.subject;
-  if (note.examSoon) {
-    card.classList.add('exam-soon');
-  }
+const app = Vue.createApp({
+  components: { NoteSummary },
+  data() {
+    return {
+      notes: notes.map(note => ({ ...note, learned: false })),
+      subjectNames,
+      loading: false,
+      status: '',
+      statusIsError: false,
+    };
+  },
+  computed: {
+    // всі предмети крім api, секція з сервера рендериться окремо
+    localSubjects() {
+      const { api, ...local } = this.subjectNames;
+      return local;
+    },
+    examTotal() {
+      return this.notes.filter(note => note.examSoon).length;
+    },
+    learnedTotal() {
+      return this.notes.filter(note => note.learned).length;
+    },
+  },
+  methods: {
+    notesOf(subject) {
+      return this.notes.filter(note => note.subject === subject);
+    },
+    // клік по кнопці в картці - міняємо вивчено / не вивчено
+    toggleLearned(id) {
+      const note = this.notes.find(item => item.id === id);
+      note.learned = !note.learned; // вручну перемальовувати не треба, vue сам оновить картку
+    },
+    toggleExam(id) {
+      const note = this.notes.find(item => item.id === id);
+      note.examSoon = !note.examSoon;
+    },
+    showStatus(message, isError) {
+      this.status = message;
+      this.statusIsError = isError;
+    },
+    // завантаження конспектів з JSONPlaceholder: https://jsonplaceholder.typicode.com/posts?userId=2
+    async loadData() {
+      this.loading = true;
+      this.showStatus('Завантаження конспектів…', false);
+      try {
+        const response = await fetch(API_URL);
+        if (!response.ok) {
+          const error = new Error(`Сервер відповів кодом ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
 
-  const title = document.createElement('h3');
-  title.textContent = note.topic;
+        const data = await response.json();
+        console.log('Отримано з API:', data);
 
-  const details = document.createElement('p');
-  details.textContent = note.pages
-    ? `${subjectNames[note.subject]} · ${note.pages} с.`
-    : subjectNames[note.subject];
+        const apiNotes = data.map(postToNote);
+        this.notes = [...this.notes.filter(note => note.subject !== 'api'), ...apiNotes];
 
-  const examLabel = document.createElement('label');
-  examLabel.classList.add('exam-toggle');
-  const examCheckbox = document.createElement('input');
-  examCheckbox.type = 'checkbox';
-  examCheckbox.classList.add('exam-checkbox');
-  examCheckbox.checked = note.examSoon;
-  examLabel.append(examCheckbox, 'Скоро іспит');
+        if (apiNotes.length === 0) {
+          this.showStatus('Сервер не повернув жодного конспекту', false);
+        } else {
+          this.showStatus(`Завантажено конспектів: ${apiNotes.length}`, false);
+        }
+      } catch (error) {
+        if (error.status) {
+          this.showStatus(`Не вдалося завантажити конспекти (код ${error.status}). Спробуйте пізніше.`, true);
+        } else {
+          this.showStatus('Конспекти тимчасово недоступні. Перевірте з\'єднання і натисніть «Оновити».', true);
+        }
+        console.error('Помилка завантаження конспектів:', error);
+      } finally {
+        this.loading = false;
+      }
+    },
+  },
+  mounted() {
+    this.loadData();
+  },
+});
 
-  card.append(title, details);
-  if (note.text) {
-    const text = document.createElement('p');
-    text.classList.add('card-text');
-    text.textContent = note.text;
-    card.append(text);
-  }
-  card.append(examLabel);
-  return card;
+function postToNote(post) {
+  return {
+    id: 1000 + post.id,
+    subject: 'api',
+    topic: post.title,
+    text: post.body,
+    examSoon: false,
+    learned: false,
+  };
 }
 
-// оновлює підсумок над списком
-function updateSummary(list) {
-  notesCount.textContent = `Усього конспектів: ${list.length}`;
-
-  let examTotal = 0;
-  for (const note of list) {
-    if (note.examSoon) {
-      examTotal++;
-    }
-  }
-  examCount.textContent = `Скоро іспит: ${examTotal}`;
-}
-
-// рендер списку: чистимо всі предмети і заново додаємо картки з масиву
-function renderNotes(list) {
-  listContainer.querySelectorAll('.cards').forEach(container => {
-    container.innerHTML = '';
-  });
-
-  list.forEach(note => {
-    const container = listContainer.querySelector(`.cards[data-subject="${note.subject}"]`);
-    if (container) {
-      container.append(createNoteCard(note));
-    }
-  });
-
-  updateSummary(list);
-}
-
-renderNotes(notes);
+const vm = app.mount('#app');
 
 const form = document.querySelector('#note-form');
 const subjectSelect = document.querySelector('#subject-select');
@@ -160,7 +220,7 @@ function validateTopic() {
 // перевіряємо тему на кожне введення
 topicInput.addEventListener('input', validateTopic);
 
-// сабміт форми: додаємо конспект в масив, перемальовуємо список і чистимо форму
+// сабміт форми: додаємо конспект в vm.notes, список сам оновиться
 form.addEventListener('submit', event => {
   event.preventDefault();
 
@@ -170,96 +230,14 @@ form.addEventListener('submit', event => {
     return;
   }
 
-  const newNote = {
+  vm.notes.push({
     id: nextId,
     subject: subjectSelect.value,
     topic: topicInput.value.trim(),
     pages: Number(pagesInput.value),
     examSoon: examInput.checked,
-  };
+    learned: false,
+  });
   nextId++;
-
-  notes.push(newNote);
-  renderNotes(notes);
   form.reset();
 });
-
-// чекбокс "скоро іспит" в картці, через делегування на весь список
-listContainer.addEventListener('change', event => {
-  const checkbox = event.target;
-  if (!checkbox.classList.contains('exam-checkbox')) {
-    return;
-  }
-
-  const card = checkbox.closest('.card');
-  const note = notes.find(item => item.id === Number(card.dataset.id));
-  note.examSoon = checkbox.checked;
-
-  card.classList.toggle('exam-soon', note.examSoon);
-  updateSummary(notes);
-});
-
-const reloadBtn = document.querySelector('#reload-btn');
-const apiStatus = document.querySelector('#api-status');
-
-function showStatus(message, isError) {
-  apiStatus.textContent = message;
-  apiStatus.classList.toggle('is-error', isError);
-}
-
-function showLoading(isLoading) {
-  reloadBtn.disabled = isLoading;
-  reloadBtn.textContent = isLoading ? 'Завантаження…' : 'Оновити';
-  if (isLoading) {
-    showStatus('Завантаження конспектів…', false);
-  }
-}
-
-function postToNote(post) {
-  return {
-    id: 1000 + post.id,
-    subject: 'api',
-    topic: post.title,
-    text: post.body,
-    examSoon: false,
-  };
-}
-
-// завантаження конспектів з JSONPlaceholder: https://jsonplaceholder.typicode.com/posts?userId=2
-async function loadData() {
-  showLoading(true);
-  try {
-    const response = await fetch(API_URL);
-    if (!response.ok) {
-      const error = new Error(`Сервер відповів кодом ${response.status}`);
-      error.status = response.status;
-      throw error;
-    }
-
-    const data = await response.json();
-    console.log('Отримано з API:', data);
-
-    const apiNotes = data.map(postToNote);
-    const localNotes = notes.filter(note => note.subject !== 'api');
-    notes.splice(0, notes.length, ...localNotes, ...apiNotes);
-    renderNotes(notes);
-
-    if (apiNotes.length === 0) {
-      showStatus('Сервер не повернув жодного конспекту', false);
-    } else {
-      showStatus(`Завантажено конспектів: ${apiNotes.length}`, false);
-    }
-  } catch (error) {
-    if (error.status) {
-      showStatus(`Не вдалося завантажити конспекти (код ${error.status}). Спробуйте пізніше.`, true);
-    } else {
-      showStatus('Конспекти тимчасово недоступні. Перевірте з\'єднання і натисніть «Оновити».', true);
-    }
-    console.error('Помилка завантаження конспектів:', error);
-  } finally {
-    showLoading(false);
-  }
-}
-
-reloadBtn.addEventListener('click', loadData);
-loadData();
